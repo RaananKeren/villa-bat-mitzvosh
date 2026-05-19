@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>וילות לבת מצווה 🎉</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      background: #f4f1eb;
+      color: #1a1a1a;
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 3px solid #d4a843;
+      padding: 24px 32px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+
+    header h1 span {
+      color: #d4a843;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-green  { background: #4a9a5c; }
+    .dot-red    { background: #c0392b; }
+    .dot-gray   { background: #9e9e9e; }
+
+    /* Filter bar */
+    .filters {
+      padding: 16px 32px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fff;
+      border-bottom: 1px solid #e8e3d9;
+    }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1.5px solid #ccc;
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+      color: #444;
+    }
+
+    .filter-btn:hover { border-color: #d4a843; color: #d4a843; }
+    .filter-btn.active { background: #d4a843; border-color: #d4a843; color: #fff; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 28px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      border: 1.5px solid #e5e0d5;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: box-shadow 0.2s, transform 0.15s;
+      position: relative;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+      transform: translateY(-2px);
+    }
+
+    .card.status-red {
+      border-right: 4px solid #c0392b;
+      opacity: 0.7;
+    }
+
+    .card.status-green {
+      border-right: 4px solid #4a9a5c;
+    }
+
+    .card.status-gray {
+      border-right: 4px solid #bbb;
+    }
+
+    .card.hidden { display: none; }
+
+    /* Card header */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .villa-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #aaa;
+      background: #f5f5f5;
+      border-radius: 4px;
+      padding: 2px 7px;
+      align-self: flex-start;
+      flex-shrink: 0;
+    }
+
+    .villa-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      flex: 1;
+    }
+
+    /* Status badge */
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .badge-red    { background: #fdecea; color: #c0392b; }
+    .badge-green  { background: #eaf6ed; color: #2e7d43; }
+    .badge-gray   { background: #f0f0f0; color: #666; }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.87rem;
+      color: #444;
+    }
+
+    .info-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      width: 20px;
+      text-align: center;
+    }
+
+    .info-row a {
+      color: #1a6fa8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .info-row a:hover { text-decoration: underline; }
+
+    .price-tag {
+      display: inline-block;
+      background: #fdf6e3;
+      color: #b8860b;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1px solid #e8d87a;
+    }
+
+    .response-text {
+      font-size: 0.85rem;
+      color: #555;
+      background: #fafafa;
+      border-radius: 6px;
+      padding: 8px 10px;
+      border: 1px solid #ececec;
+      line-height: 1.5;
+    }
+
+    /* Card footer: like button */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .like-btn {
+      background: none;
+      border: 1.5px solid #e0d0d0;
+      border-radius: 20px;
+      padding: 5px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #888;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+
+    .like-btn:hover { border-color: #e05c7a; color: #e05c7a; background: #fff0f3; }
+
+    .like-btn.liked {
+      background: #fff0f3;
+      border-color: #e05c7a;
+      color: #e05c7a;
+    }
+
+    .like-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Struck through for irrelevant */
+    .card.status-red .villa-name {
+      text-decoration: line-through;
+      color: #888;
+    }
+
+    /* Summary bar */
+    .summary-bar {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #999;
+      background: #f4f1eb;
+    }
+
+    @media (max-width: 600px) {
+      .grid { padding: 16px; gap: 14px; }
+      header { padding: 16px; }
+      .filters { padding: 12px 16px; }
+      header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏡 וילות <span>לבת מצווה</span></h1>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-green"></div> רלוונטי</div>
+    <div class="legend-item"><div class="legend-dot dot-gray"></div> לא ענו עדיין</div>
+    <div class="legend-item"><div class="legend-dot dot-red"></div> לא רלוונטי</div>
+  </div>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterCards('all', this)">הכל</button>
+  <button class="filter-btn" onclick="filterCards('green', this)">✅ רלוונטי</button>
+  <button class="filter-btn" onclick="filterCards('gray', this)">⏳ ממתין לתשובה</button>
+  <button class="filter-btn" onclick="filterCards('red', this)">❌ לא רלוונטי</button>
+  <button class="filter-btn" onclick="filterCards('liked', this)">❤️ המועדפים שלי</button>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- Card 1: וילה דיאן — RED -->
+  <div class="card status-red" data-status="red" data-id="1">
+    <div class="card-header">
+      <span class="villa-num">#1</span>
+      <span class="villa-name">וילה דיאן</span>
+      <span class="status-badge badge-red">לא רלוונטי</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:055-4558256">055-4558256</a></div>
+    <div class="response-text">💬 לא רוצים אירוע לילדים</div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 1)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 2: וילה אדהם — GREEN -->
+  <div class="card status-green" data-status="green" data-id="2">
+    <div class="card-header">
+      <span class="villa-num">#2</span>
+      <span class="villa-name">וילה אדהם</span>
+      <span class="status-badge badge-green">רלוונטי ✓</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:052-8155550">052-8155550</a></div>
+    <div class="info-row"><span class="info-icon">💰</span><span class="price-tag">7,000 ₪</span></div>
+    <div class="response-text">💬 לא סוף שבוע</div>
+    <div class="info-row"><span class="info-icon">🔗</span><a href="https://www.weekend-villa.co.il/25899" target="_blank">לאתר הוילה</a></div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 2)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 3: אדי אמאל — GRAY -->
+  <div class="card status-gray" data-status="gray" data-id="3">
+    <div class="card-header">
+      <span class="villa-num">#3</span>
+      <span class="villa-name">אדי ואמאל</span>
+      <span class="status-badge badge-gray">ממתין לתשובה</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:054-4282010">054-4282010</a></div>
+    <div class="response-text">💬 שלחתי הודעה</div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 3)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 4: וילה ריפנא — GREEN -->
+  <div class="card status-green" data-status="green" data-id="4">
+    <div class="card-header">
+      <span class="villa-num">#4</span>
+      <span class="villa-name">וילה ריפנא</span>
+      <span class="status-badge badge-green">רלוונטי ✓</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:052-7809594">052-7809594</a></div>
+    <div class="info-row"><span class="info-icon">💰</span><span class="price-tag">7,000 ₪</span></div>
+    <div class="response-text">💬 אפשר גם בחמישי</div>
+    <div class="info-row"><span class="info-icon">🔗</span><a href="https://www.weekend.co.il/villas/villa-reefna" target="_blank">לאתר הוילה</a></div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 4)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 5: וילה גרדה — RED -->
+  <div class="card status-red" data-status="red" data-id="5">
+    <div class="card-header">
+      <span class="villa-num">#5</span>
+      <span class="villa-name">וילה גרדה</span>
+      <span class="status-badge badge-red">לא רלוונטי</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:052-4288817">052-4288817</a></div>
+    <div class="response-text">💬 אירועים שקטים בלבד</div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 5)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 6: וילה מיי דרים — GRAY -->
+  <div class="card status-gray" data-status="gray" data-id="6">
+    <div class="card-header">
+      <span class="villa-num">#6</span>
+      <span class="villa-name">וילה מיי דרים</span>
+      <span class="status-badge badge-gray">ממתין לתשובה</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:050-2503013">050-2503013</a></div>
+    <div class="response-text">💬 שלחתי הודעה</div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 6)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 7: פסטל וילה — RED -->
+  <div class="card status-red" data-status="red" data-id="7">
+    <div class="card-header">
+      <span class="villa-num">#7</span>
+      <span class="villa-name">פסטל וילה</span>
+      <span class="status-badge badge-red">לא רלוונטי</span>
+    </div>
+    <div class="response-text">💬 לא מוכנים ביולי-אוגוסט ללילה אחד</div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 7)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 8: אוליב ספא — GREEN -->
+  <div class="card status-green" data-status="green" data-id="8">
+    <div class="card-header">
+      <span class="villa-num">#8</span>
+      <span class="villa-name">אוליב ספא</span>
+      <span class="status-badge badge-green">רלוונטי ✓</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:054-2128090">054-2128090</a></div>
+    <div class="info-row"><span class="info-icon">💰</span><span class="price-tag">5,500 ₪</span></div>
+    <div class="response-text">💬 לא סוף שבוע</div>
+    <div class="info-row"><span class="info-icon">🔗</span><a href="https://www.weekend.co.il/villas/villa-olive-and-spa" target="_blank">לאתר הוילה</a></div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 8)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 9: סבן פאלמס — GREEN -->
+  <div class="card status-green" data-status="green" data-id="9">
+    <div class="card-header">
+      <span class="villa-num">#9</span>
+      <span class="villa-name">סבן פאלמס</span>
+      <span class="status-badge badge-green">רלוונטי ✓</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:052-7250265">052-7250265</a></div>
+    <div class="info-row"><span class="info-icon">💰</span><span class="price-tag">7,000 ₪</span></div>
+    <div class="response-text">💬 אפשר לבוא לראות</div>
+    <div class="info-row"><span class="info-icon">🔗</span><a href="https://www.instagram.com/p/DJ3Sld7ocFS/" target="_blank">לאינסטגרם</a></div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 9)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card 10: בקתות לבנדר — GREEN -->
+  <div class="card status-green" data-status="green" data-id="10">
+    <div class="card-header">
+      <span class="villa-num">#10</span>
+      <span class="villa-name">בקתות לבנדר</span>
+      <span class="status-badge badge-green">רלוונטי ✓</span>
+    </div>
+    <div class="info-row"><span class="info-icon">📞</span><a href="tel:050-6685802">050-6685802</a></div>
+    <div class="response-text">💬 לדבר בערב</div>
+    <div class="info-row"><span class="info-icon">🔗</span><a href="https://www.rrr.co.il/showCabin.asp?site=3731" target="_blank">לאתר הוילה</a></div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="toggleLike(this, 10)">
+        <span class="heart">🤍</span><span class="like-count">0</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="summary-bar" id="summary">מציג את כל 10 הוילות</div>
+
+<script>
+  // ---- Likes: stored in localStorage so they persist between opens ----
+  const STORAGE_KEY = 'villa_likes_batmitzvah';
+
+  function loadLikes() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveLikes(likes) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(likes));
+  }
+
+  function initLikes() {
+    const likes = loadLikes();
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.dataset.id;
+      const btn = card.querySelector('.like-btn');
+      const count = likes[id] || 0;
+      btn.querySelector('.like-count').textContent = count;
+      if (count > 0) {
+        btn.classList.add('liked');
+        btn.querySelector('.heart').textContent = '❤️';
+      }
+    });
+  }
+
+  function toggleLike(btn, id) {
+    const likes = loadLikes();
+    const isLiked = btn.classList.contains('liked');
+    if (isLiked) {
+      likes[id] = Math.max(0, (likes[id] || 1) - 1);
+      btn.classList.remove('liked');
+      btn.querySelector('.heart').textContent = '🤍';
+    } else {
+      likes[id] = (likes[id] || 0) + 1;
+      btn.classList.add('liked');
+      btn.querySelector('.heart').textContent = '❤️';
+    }
+    btn.querySelector('.like-count').textContent = likes[id];
+    saveLikes(likes);
+
+    // If we're in "liked" filter, re-apply
+    const activeFilter = document.querySelector('.filter-btn.active');
+    if (activeFilter && activeFilter.textContent.includes('מועדפים')) {
+      filterCards('liked', activeFilter);
+    }
+  }
+
+  // ---- Filtering ----
+  function filterCards(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const likes = loadLikes();
+    const cards = document.querySelectorAll('.card');
+    let visible = 0;
+
+    cards.forEach(card => {
+      let show = false;
+      if (status === 'all') {
+        show = true;
+      } else if (status === 'liked') {
+        show = (likes[card.dataset.id] || 0) > 0;
+      } else {
+        show = card.dataset.status === status;
+      }
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    const labels = {
+      all: 'כל 10 הוילות',
+      green: 'וילות רלוונטיות',
+      gray: 'ממתין לתשובה',
+      red: 'לא רלוונטי',
+      liked: 'המועדפות שלי'
+    };
+    document.getElementById('summary').textContent =
+      `מציג ${visible} וילות — ${labels[status] || ''}`;
+  }
+
+  // Init on load
+  initLikes();
+</script>
+</body>
+</html>
